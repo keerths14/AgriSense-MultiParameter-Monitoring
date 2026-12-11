@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgriSense &mdash; Soil &amp; Micro-Climate Monitoring Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ============================= HEADER ============================= -->
+  <header class="topbar">
+    <div class="topbar__brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 48 48" width="30" height="30">
+          <path d="M24 4C14 12 8 20 8 28a16 16 0 0 0 32 0c0-8-6-16-16-24Z" fill="none" stroke="currentColor" stroke-width="2.4"/>
+          <path d="M24 14v22M24 22c-4-4-9-4-12-2M24 28c4-3 9-3 12-1" fill="none" stroke="currentColor" stroke-width="2"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>AgriSense<span class="brand-text__accent">.</span></h1>
+        <p>Multi-Parameter Soil &amp; Micro-Climate Monitoring &mdash; Environmental Monitoring & Yield Estimation Platform</p>
+      </div>
+    </div>
+
+    <div class="topbar__meta">
+      <div class="meta-block">
+        <span class="meta-block__label">Node ID</span>
+        <span class="meta-block__value" id="node-id">AGS-ESP32-001</span>
+      </div>
+      <div class="meta-block">
+        <span class="meta-block__label">Local Time</span>
+        <span class="meta-block__value" id="live-clock">--:--:--</span>
+      </div>
+      <div class="meta-block">
+        <span class="meta-block__label">Date</span>
+        <span class="meta-block__value" id="live-date">--</span>
+      </div>
+      <div class="status-pill" id="connection-status">
+        <span class="status-dot"></span>
+        <span class="status-pill__text">Connected</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+
+    <!-- ============================= SENSOR CARDS ============================= -->
+    <section class="section" aria-labelledby="sensors-heading">
+      <div class="section__heading">
+        <h2 id="sensors-heading">Field Sensor Readings</h2>
+        <span class="section__sub">Live &middot; updated every second</span>
+      </div>
+
+      <div class="sensor-grid" id="sensor-grid">
+        <!-- Sensor cards injected by JS template, static markup below for no-JS fallback / structure -->
+      </div>
+    </section>
+
+    <!-- ============================= KPI / INDEX CARDS ============================= -->
+    <section class="section" aria-labelledby="indices-heading">
+      <div class="section__heading">
+        <h2 id="indices-heading">Environmental Indices</h2>
+        <span class="section__sub">Derived agronomic risk metrics</span>
+      </div>
+
+      <div class="kpi-grid">
+        <!-- Soil Health Index -->
+        <article class="kpi-card kpi-card--ring" id="kpi-shi">
+          <div class="kpi-card__head">
+            <h3>Soil Health Index</h3>
+            <span class="kpi-card__tag">SHI</span>
+          </div>
+          <div class="ring-wrap">
+            <svg viewBox="0 0 120 120" class="ring-svg">
+              <circle class="ring-track" cx="60" cy="60" r="50"></circle>
+              <circle class="ring-progress" id="shi-ring" cx="60" cy="60" r="50"></circle>
+            </svg>
+            <div class="ring-center">
+              <span class="ring-value" id="shi-value">--</span>
+              <span class="ring-max">/100</span>
+            </div>
+          </div>
+          <span class="kpi-card__status" id="shi-status">Calculating&hellip;</span>
+        </article>
+
+        <!-- Micro Climate Stress Index -->
+        <article class="kpi-card" id="kpi-mcsi">
+          <div class="kpi-card__head">
+            <h3>Micro Climate Stress Index</h3>
+            <span class="kpi-card__tag">MCSI</span>
+          </div>
+          <div class="badge-display">
+            <span class="badge" id="mcsi-badge">&mdash;</span>
+          </div>
+          <p class="kpi-card__desc" id="mcsi-desc">Awaiting sensor fusion&hellip;</p>
+        </article>
+
+        <!-- Vapor Pressure Deficit -->
+        <article class="kpi-card" id="kpi-vpd">
+          <div class="kpi-card__head">
+            <h3>Vapor Pressure Deficit</h3>
+            <span class="kpi-card__tag">VPD</span>
+          </div>
+          <div class="value-display">
+            <span class="value-display__num" id="vpd-value">--</span>
+            <span class="value-display__unit">kPa</span>
+          </div>
+          <p class="kpi-card__desc" id="vpd-desc">Awaiting sensor fusion&hellip;</p>
+        </article>
+
+        <!-- Crop Stress Risk Index -->
+        <article class="kpi-card" id="kpi-csri">
+          <div class="kpi-card__head">
+            <h3>Crop Stress Risk Index</h3>
+            <span class="kpi-card__tag">CSRI</span>
+          </div>
+          <div class="badge-display">
+            <span class="badge" id="csri-badge">&mdash;</span>
+          </div>
+          <p class="kpi-card__desc" id="csri-desc">Awaiting sensor fusion&hellip;</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============================= CHARTS ============================= -->
+    <section class="section" aria-labelledby="charts-heading">
+      <div class="section__heading">
+        <h2 id="charts-heading">Trend Analysis</h2>
+        <span class="section__sub">Last 30 readings</span>
+      </div>
+
+      <div class="chart-grid">
+        <div class="chart-card">
+          <div class="chart-card__head">
+            <h3>Soil Moisture</h3>
+            <span class="chart-card__unit">%</span>
+          </div>
+          <div class="chart-card__canvas"><canvas id="chart-moisture"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-card__head">
+            <h3>Air Temperature</h3>
+            <span class="chart-card__unit">&deg;C</span>
+          </div>
+          <div class="chart-card__canvas"><canvas id="chart-airtemp"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-card__head">
+            <h3>Relative Humidity</h3>
+            <span class="chart-card__unit">%</span>
+          </div>
+          <div class="chart-card__canvas"><canvas id="chart-humidity"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-card__head">
+            <h3>Light Intensity</h3>
+            <span class="chart-card__unit">lux</span>
+          </div>
+          <div class="chart-card__canvas"><canvas id="chart-light"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================= ALERTS + AI RECOMMENDATION ============================= -->
+    <section class="section split-section" aria-labelledby="alerts-heading">
+      <div class="panel">
+        <div class="section__heading">
+          <h2 id="alerts-heading">Alerts</h2>
+          <span class="section__sub" id="alerts-count">0 active</span>
+        </div>
+        <ul class="alerts-list" id="alerts-list">
+          <li class="alert-item alert-item--ok">
+            <span class="alert-item__icon">&#10003;</span>
+            <span class="alert-item__text">Initializing sensor network&hellip;</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="panel">
+        <div class="section__heading">
+          <h2>AI Recommendation</h2>
+          <span class="section__sub">Rule-based advisory engine</span>
+        </div>
+        <div class="recommendation-card">
+          <div class="recommendation-card__icon" id="reco-icon">&#127807;</div>
+          <div>
+            <p class="recommendation-card__title" id="reco-title">Analyzing field conditions&hellip;</p>
+            <p class="recommendation-card__body" id="reco-body">Recommendations will appear once sensor fusion completes its first cycle.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ============================= AI YIELD PREDICTION ============================= -->
+    <section class="section" aria-labelledby="yield-ai-heading">
+      <div class="section__heading">
+        <h2 id="yield-ai-heading">AI Rice Yield Prediction</h2>
+        <span class="section__sub">Local Random Forest inference</span>
+      </div>
+
+      <div class="ai-yield-grid">
+        <div class="panel ai-yield-input-panel">
+          <div class="ai-yield-panel-head">
+            <div>
+              <h3>Model Inputs</h3>
+              <p>Inputs match the uploaded trained Random Forest pipeline.</p>
+            </div>
+            <span class="ai-model-badge" id="ai-model-status">MODEL OFFLINE</span>
+          </div>
+
+          <div class="ai-input-grid ai-input-grid--actual">
+            <label>District
+              <select id="ai-district">
+                <option>ARIYALUR</option><option>CHENGALPATTU</option>
+                <option>COIMBATORE</option><option selected>CUDDALORE</option>
+                <option>DHARMAPURI</option><option>DINDIGUL</option>
+                <option>ERODE</option><option>KALLAKURICHI</option>
+                <option>KANCHEEPURAM</option><option>KANNIYAKUMARI</option>
+                <option>KARUR</option><option>KRISHNAGIRI</option>
+                <option>MADURAI</option><option>MAYILADUTHURAI</option>
+                <option>NAGAPATTINAM</option><option>NAMAKKAL</option>
+                <option>PERAMBALUR</option><option>PUDUKKOTTAI</option>
+                <option>RAMANATHAPURAM</option><option>RANIPET</option>
+                <option>SALEM</option><option>SIVAGANGA</option>
+                <option>TENKASI</option><option>THANJAVUR</option>
+                <option>THE NILGIRIS</option><option>THENI</option>
+                <option>THIRUVALLUR</option><option>THIRUVARUR</option>
+                <option>THOOTHUKKUDI</option><option>TIRUCHIRAPPALLI</option>
+                <option>TIRUNELVELI</option><option>TIRUPATHUR</option>
+                <option>TIRUPPUR</option><option>TIRUVANNAMALAI</option>
+                <option>VELLORE</option><option>VILUPPURAM</option>
+                <option>VIRUDHUNAGAR</option>
+              </select>
+            </label>
+
+            <label>Season
+              <select id="ai-season">
+                <option>Autumn</option>
+                <option selected>Kharif</option>
+                <option>Summer</option>
+                <option>Whole Year</option>
+                <option>Winter</option>
+              </select>
+            </label>
+
+            <label>Area (ha)
+              <input id="ai-area" type="number" step="0.01" value="21046.5" />
+            </label>
+
+            <label>Nitrogen
+              <input id="ai-nitrogen" type="number" step="0.01" value="20.045" />
+            </label>
+
+            <label>Phosphorus
+              <input id="ai-phosphorus" type="number" step="0.01" value="54.544" />
+            </label>
+
+            <label>Potassium
+              <input id="ai-potassium" type="number" step="0.01" value="64.745" />
+            </label>
+
+            <label>Soil pH
+              <input id="ai-ph" type="number" step="0.01" min="0" max="14" value="7.04" />
+            </label>
+          </div>
+
+          <div class="ai-yield-actions">
+            <button id="ai-predict-btn" class="ai-predict-btn" type="button">
+              Run AI Prediction
+            </button>
+            <span id="ai-predict-message">Prediction runs locally through the Python model in VS Code.</span>
+          </div>
+        </div>
+
+        <div class="panel ai-yield-result-panel">
+          <div class="ai-result-label">Estimated Rice Yield</div>
+          <div class="ai-yield-value">
+            <span id="ai-yield-value">--</span>
+            <span>t/ha</span>
+          </div>
+          <div class="ai-result-status" id="ai-result-status">Waiting for prediction</div>
+
+          <div class="ai-result-meta">
+            <div>
+              <span>Model</span>
+              <strong id="ai-result-model">rice_yield_rf.joblib · Random Forest</strong>
+            </div>
+            <div>
+              <span>Execution</span>
+              <strong>Local Laptop / VS Code</strong>
+            </div>
+            <div>
+              <span>Feature space</span>
+              <strong>District, Season, Area, N, P, K, pH</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================= NODE STATUS ============================= -->
+    <section class="section" aria-labelledby="nodes-heading">
+      <div class="section__heading">
+        <h2 id="nodes-heading">System &amp; Node Status</h2>
+        <span class="section__sub">Hardware &amp; infrastructure health</span>
+      </div>
+      <div class="node-grid" id="node-grid">
+        <!-- populated by JS -->
+      </div>
+    </section>
+
+    <!-- ============================= HISTORICAL TABLE ============================= -->
+    <section class="section" aria-labelledby="history-heading">
+      <div class="section__heading">
+        <h2 id="history-heading">Historical Readings</h2>
+        <span class="section__sub">Most recent 10 samples</span>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>Soil Moisture (%)</th>
+              <th>Soil Temp (&deg;C)</th>
+              <th>Soil pH</th>
+              <th>Air Temp (&deg;C)</th>
+              <th>Humidity (%)</th>
+              <th>Light (lux)</th>
+            </tr>
+          </thead>
+          <tbody id="history-body">
+            <tr><td colspan="7" class="table-empty">Waiting for first samples&hellip;</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p>AgriSense Precision Agriculture Platform &middot; ESP32 Sensor Node &rarr; Raspberry Pi Edge Gateway &middot; Simulated data mode</p>
+    </footer>
+
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

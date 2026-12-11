@@ -70,6 +70,15 @@ Only load serialized model files from trusted sources.
 - [Evaluation Figures](../figures/)
 - [Raspberry Pi Implementation](../../raspberry_pi/)
 
+## Model Artifact Availability
+
+The trained model exceeds GitHub's standard browser upload limit.
+
+The model artifact is retained separately and will be linked here when hosted.
+
+**Model:** `Weather_25pct_RandomForest.joblib`
+
+**Format:** Joblib
 ## Publication
 
 This model supports the rice yield prediction work accepted at IConSCEPT 2026.
